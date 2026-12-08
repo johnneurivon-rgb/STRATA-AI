@@ -1,41 +1,56 @@
 # STRATA AI
 
-**Building the foundations of trustworthy robot learning.**
+**An engine for better AI training.**
 
-Strata AI is an independent research and engineering project exploring how to make synthetic training data for robotics more reliable, measurable, and useful for real-world learning.
+Strata AI is an independent research and engineering project exploring how to make building, training, and improving AI models easier and more effective.
+
+The long-term vision is a modular engine that connects the work surrounding model training: preparing and creating data, checking its quality, running reproducible training workflows, evaluating model behaviour, and using evaluation results to guide the next improvement cycle.
+
+**Strata is not limited to robotics.** It is intended to support AI development across different domains and data types. Robotics is one useful research area, but it is not the boundary of the project.
 
 ## The problem
 
-Robotics teams can generate increasingly large amounts of simulated experience. But more data does not automatically mean better data.
+AI development is often split across separate tools and workflows. Teams may need to find or collect data, clean and transform it, generate missing examples, label samples, validate quality, prepare training runs, evaluate models, and repeat the process.
 
-A trajectory can be structurally valid while containing physically implausible motion, inconsistent timestamps, incorrect labels, unrealistic contacts, or gaps in scenario coverage. A dataset can look diverse without representing the conditions that matter for deployment.
+More data does not automatically produce a better model. Poor coverage, noisy labels, duplicates, leakage between training and evaluation sets, weak evaluation, or an unrepeatable training process can undermine the result.
 
-These weaknesses make it difficult to know which synthetic experiences should be trusted, which should be rejected, and what a dataset actually teaches a robot.
+Strata is exploring how to connect these stages so developers can understand what went into a model, what worked, what failed, and what to improve next.
 
 ## Our research thesis
 
-**Before synthetic robot data can be scaled with confidence, its quality must be independently measurable.**
+**Better model development requires a measurable feedback loop between data, training, and evaluation.**
 
-Strata is investigating a simulator-agnostic reliability layer that can inspect robot datasets from different simulation and generation systems. Rather than replacing existing simulators, Strata aims to help researchers understand the strengths, weaknesses, and limitations of the data those systems produce.
+Our initial hypothesis is that a modular engine can help teams:
 
-This is an initial research hypothesis, not a claim that the problem is solved. We will revise it as experiments and evidence accumulate.
+1. Prepare and transform data for a chosen model and task.
+2. Generate or augment targeted examples where appropriate.
+3. Validate data quality, coverage, and provenance.
+4. connect prepared datasets to reproducible training workflows.
+5. Evaluate model performance and identify meaningful weaknesses.
+6. Use those findings to guide the next data and training iteration.
 
-## What Strata is exploring
+This is a research direction, not a claim that Strata already performs all these functions. We will test each capability and revise the thesis when evidence requires it.
 
-- **Dataset integrity:** Validate schemas, metadata, timestamps, sequence alignment, and provenance.
-- **Physical consistency:** Check applicable kinematic constraints, joint limits, state discontinuities, and contact-related signals.
-- **Label reliability:** Test whether recorded states, actions, object identities, and annotations agree with the available source information.
-- **Scenario coverage:** Measure which objects, environments, task variations, and operating conditions are represented—and which are missing.
-- **Reproducibility:** Record dataset versions, generation settings, validation rules, and experiment results.
-- **Evidence-based reporting:** Produce transparent quality reports that distinguish passed checks, warnings, failed checks, and checks that cannot be performed with the available data.
+## What Strata aims to become
 
-Not every dataset exposes the same signals. Strata will report what it can verify and explicitly mark what it cannot.
+The long-term system is envisioned as a set of interoperable components:
 
-## First prototype: trajectory dataset validator
+- **Data ingestion and preparation:** Work with documented datasets and convert them into consistent, training-ready formats.
+- **Data generation and augmentation:** Create or expand examples from explicit task requirements, source data, and domain constraints.
+- **Quality and validation:** Detect structural problems, invalid samples, duplicates, coverage gaps, and other task-specific quality risks.
+- **Training workflow integration:** Connect datasets to existing training and fine-tuning frameworks, track configurations, and make experiments reproducible.
+- **Model evaluation:** Measure results against suitable evaluation data and report limitations rather than relying on vague claims.
+- **Improvement feedback:** Use observed model weaknesses to guide targeted data creation, curation, and subsequent experiments.
 
-The repository now contains an initial Python prototype that accepts a documented CSV trajectory format and checks:
+Text, images, audio, video, structured data, and physical/robotics data are possible areas of exploration. They will not all be implemented at once. Each modality requires its own data formats, quality checks, and evaluation methods.
 
-1. Required columns and unique column names.
+## First working component: trajectory dataset validator
+
+Strata currently has a small Python prototype that validates a documented CSV format for robot trajectories. This is the first proving ground for data-quality checks—not a definition of the entire product.
+
+The validator currently checks:
+
+1. Required columns and duplicate column names.
 2. Non-empty trajectory identifiers.
 3. Finite, non-negative timestamps.
 4. Strictly increasing timestamps within each trajectory.
@@ -44,86 +59,54 @@ The repository now contains an initial Python prototype that accepts a documente
 
 It produces a structured JSON report and returns a non-zero exit code when validation fails.
 
-**Important boundary:** this first version does not yet enforce robot-specific joint limits, velocity or acceleration limits, collision/contact validity, coordinate-frame conventions, or physical executability. A successful report is not proof of physical realism or sim-to-real transfer. See [the dataset format specification](docs/dataset-format.md).
+The current Codespaces checkpoint is **10 automated tests passing**. A seven-row, two-trajectory sample dataset passed validation, while a deliberately corrupted dataset produced three expected findings: a repeated timestamp, a non-finite measurement, and a negative timestamp.
 
-## Quick start
+**Important boundary:** the current validator does not yet enforce robot-specific joint limits, velocity or acceleration limits, collision/contact validity, coordinate-frame conventions, or physical executability. It does not train AI models. A successful report is not proof of physical realism or model improvement. See [the dataset format specification](docs/dataset-format.md).
 
-Python 3.11 or newer is required.
+## Development approach
 
-Create and activate a virtual environment, then install the project with its development tools:
+We will build the system in stages:
 
-```bash
-python -m venv .venv
-```
+1. Establish reliable dataset contracts, validation reports, and reproducible tests.
+2. Separate domain-specific checks from the shared data and experiment infrastructure.
+3. Add a second model/data domain to test whether the architecture is genuinely reusable.
+4. Explore data generation, augmentation, and quality measurement for that domain.
+5. Integrate with existing training frameworks and record comparable experiment results.
+6. Investigate a feedback loop that connects evaluation findings to targeted data improvements.
 
-On macOS or Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-On Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Install and run the tests:
-
-```bash
-python -m pip install -e ".[dev]"
-pytest
-```
-
-Validate a dataset and save its report:
-
-```bash
-strata validate path/to/trajectory.csv --report build/validation.json
-```
-
-## Example input
-
-```csv
-trajectory_id,timestamp_s,joint_position_1,joint_position_2
-pick-001,0.00,0.12,-0.20
-pick-001,0.05,0.14,-0.18
-pick-001,0.10,0.17,-0.15
-place-001,0.00,-0.10,0.25
-```
-
-The full format and current validation boundaries are documented in [docs/dataset-format.md](docs/dataset-format.md).
+The order may change as research and experiments reveal what is most valuable.
 
 ## How we will measure progress
 
-The next research milestone is a controlled benchmark containing valid reference trajectories and deliberately introduced defects. We will measure:
+We will distinguish software correctness from model-level value.
 
-- Detection precision and recall on known injected defects.
-- False-positive rates on valid reference trajectories.
-- Coverage metrics with clearly defined scenario dimensions.
-- Runtime and memory use as dataset size increases.
-- Reproducibility of results across repeated runs.
+For data tooling, we will measure defect detection, false positives, coverage, runtime, memory use, and reproducibility using controlled datasets with documented expected results.
 
-All benchmark results will include the dataset, checks, assumptions, and limitations needed to interpret them.
+For model-training workflows, we will compare suitable baselines and Strata-assisted workflows using the same model, task, data splits, evaluation procedure, and compute conditions wherever possible. We will report changes in model performance alongside data-generation cost, training time, and other relevant resource use.
+
+We will not claim that Strata makes models more powerful unless controlled experiments support that conclusion.
 
 ## Research principles
 
 1. **Evidence over claims.** Publish measured results, including failures and limitations.
-2. **Interoperability over lock-in.** Prefer documented interfaces and portable data formats.
-3. **Physics matters.** Treat physical consistency as a measurable requirement, not a visual impression.
-4. **Reproducibility matters.** Make validation rules and benchmark procedures inspectable.
-5. **Build narrowly, learn quickly.** Prove one valuable capability before expanding the scope.
+2. **Modularity over lock-in.** Prefer reusable components and documented interfaces.
+3. **Reproducibility matters.** Record data versions, configurations, checks, and experiment results.
+4. **Task-aware quality.** Data quality depends on what a model is being trained to do.
+5. **Build narrowly, expand deliberately.** Prove each capability before presenting it as a platform feature.
 
-## Long-term direction
+## Research context
 
-If the research succeeds, Strata could grow into a reliability and evaluation infrastructure layer for synthetic and real robot-learning datasets—helping robotics teams decide what data to trust, where their datasets are weak, and what they should collect or generate next.
+The wider AI ecosystem already includes platforms and frameworks covering multiple stages of data engineering and model development. Our challenge is therefore not simply to collect many features under one name. We need to discover and demonstrate a specific workflow improvement that is useful, measurable, and interoperable.
+
+See [the initial research context and references](docs/research-context.md) and [the product vision and staged roadmap](docs/vision-and-roadmap.md).
 
 ## Project status
 
-**Stage:** Early prototype (v0.1).
+**Stage:** Early research prototype (v0.1).
 
-The initial code and automated tests have been committed. Test execution and benchmark results are still to be verified; capabilities and performance claims will only be added after implementation and testing.
+The repository contains a working trajectory CSV validator, example datasets, and automated tests. The broader data-to-model engine remains a research and engineering ambition; its future components will be added only as they are designed, implemented, and tested.
 
 ---
 
 **Strata AI**  
-*Building the foundations of trustworthy robot learning.*
+*An engine for better AI training.*

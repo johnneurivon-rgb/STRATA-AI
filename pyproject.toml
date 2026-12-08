@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "strata-ai"
 version = "0.1.0"
-description = "A research prototype for validating robot trajectory datasets."
+description = "A modular research engine for improving AI data and training workflows."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Strata AI" }]
