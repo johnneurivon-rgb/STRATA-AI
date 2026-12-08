@@ -1,0 +1,8 @@
+trajectory_id,timestamp_s,joint_position_1,joint_position_2
+pick-001,0.00,0.12,-0.20
+pick-001,0.05,0.14,-0.18
+pick-001,0.10,0.17,-0.15
+pick-001,0.15,0.20,-0.12
+place-001,0.00,-0.10,0.25
+place-001,0.05,-0.08,0.22
+place-001,0.10,-0.05,0.19
