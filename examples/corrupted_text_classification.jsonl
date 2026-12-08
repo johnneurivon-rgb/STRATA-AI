@@ -1,0 +1,4 @@
+{"sample_id":"bad-001","text":"The package arrived early.","label":"positive","split":"train"}
+{"sample_id":"bad-002","text":"  THE   package arrived early. ","label":"positive","split":"test"}
+{"sample_id":"bad-003","text":"The service was poor.","label":"negative","split":"train"}
+{"sample_id":"bad-003","text":"The service was poor.","label":"positive","split":"train"}

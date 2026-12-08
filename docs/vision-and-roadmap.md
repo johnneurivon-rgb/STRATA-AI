@@ -37,21 +37,28 @@ Strata should avoid trying to rebuild every part of the AI ecosystem immediately
 
 ### Stage 1 — Reliable foundations
 
-Current focus.
+Initial trajectory prototype established.
 
 - Document initial dataset contracts.
 - Validate structural and basic temporal/numeric integrity.
 - Produce machine-readable reports.
 - Maintain automated tests and reproducible examples.
 
-**Current first use case:** robot trajectory CSV validation.
+**First use case:** robot trajectory CSV validation.
 
-### Stage 2 — Domain-independent data interface
+### Stage 2 — Test the approach across domains
 
-- Define a shared dataset and sample metadata model.
-- Separate general validation/reporting from domain-specific validators.
-- Add a second, non-robotics data domain.
-- Test whether the same workflow concepts remain useful across domains.
+Current focus.
+
+- Add a second domain with its own documented data contract.
+- Keep domain-specific validation separate while preserving a consistent reporting approach.
+- Expose quality and split-distribution summaries.
+- Detect simple forms of duplicate data and train/evaluation overlap.
+- Test the validators against deliberately corrupted examples and valid reference datasets.
+
+**Second use case:** labelled text-classification JSONL validation.
+
+The text validator is an initial domain-specific component, not yet a universal dataset interface. Semantic duplicate detection and broader leakage analysis remain open problems.
 
 ### Stage 3 — Data improvement tools
 

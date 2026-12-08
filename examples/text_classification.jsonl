@@ -1,0 +1,6 @@
+{"sample_id":"review-001","text":"The battery lasts all day.","label":"positive","split":"train"}
+{"sample_id":"review-002","text":"The package arrived damaged.","label":"negative","split":"train"}
+{"sample_id":"review-003","text":"Setup was simple.","label":"positive","split":"validation"}
+{"sample_id":"review-004","text":"The product stopped working.","label":"negative","split":"validation"}
+{"sample_id":"review-005","text":"Excellent value for money.","label":"positive","split":"test"}
+{"sample_id":"review-006","text":"The instructions were confusing.","label":"negative","split":"test"}
