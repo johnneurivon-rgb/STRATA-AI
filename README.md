@@ -35,33 +35,38 @@ This is a research direction, not a claim that Strata already performs all these
 
 ### 1. Robot trajectory CSV validator
 
-The first Python component validates a documented CSV trajectory format. It checks:
-
-- Required columns and duplicate column names.
-- Non-empty trajectory identifiers.
-- Finite, non-negative timestamps.
-- Strictly increasing timestamps within each trajectory.
-- Finite numeric measurement values.
-- Rows with extra values and empty datasets.
+The first Python component validates a documented CSV trajectory format. It checks required columns, unique column names, trajectory identifiers, timestamp order, finite numeric measurements, extra values, and empty datasets.
 
 See [the trajectory dataset format](docs/dataset-format.md) and [the sample dataset](examples/sample_trajectory.csv).
 
 ### 2. Labelled text JSONL validator
 
-The second component tests whether Strata's data-quality approach can extend beyond robotics. It accepts JSON Lines (JSONL) text-classification samples with `sample_id`, `text`, `label`, and `split`.
+The second component validates text-classification JSONL samples with `sample_id`, `text`, `label`, and `split`. It checks record structure, duplicate IDs, normalized exact-text duplicates, conflicting labels, cross-split exact-text overlap, and label/split distributions.
 
-It checks:
-
-- Valid JSON objects and required non-empty string fields.
-- Unique sample identifiers.
-- Duplicate normalized text within the same split (warning).
-- Conflicting labels for the same normalized text (error).
-- Exact normalized text overlap between train, validation, and test splits (error).
-- Label and split distributions, plus expected labels that are missing (warning).
-
-Text normalization uses Unicode NFKC normalization, case folding, and whitespace collapsing. The cross-split check detects normalized exact-text overlap only; it does not detect semantic paraphrases or prove that all leakage is absent. It also does not determine whether a label is correct.
+The cross-split check detects normalized exact-text overlap only; it does not detect semantic paraphrases or prove that all leakage is absent.
 
 See [the text dataset format](docs/text-dataset-format.md), [a valid example](examples/text_classification.jsonl), and [a deliberately corrupted example](examples/corrupted_text_classification.jsonl).
+
+### 3. Experimental text-model training baseline
+
+Strata includes an initial CPU-friendly text-classification training command using scikit-learn:
+
+- TF-IDF text features.
+- Logistic Regression classifier.
+- Fit on the `train` split only.
+- Keep the `validation` split out of fitting and final evaluation.
+- Evaluate on the `test` split.
+- Save a model artifact and a JSON report with accuracy, macro-F1, per-class metrics, and a confusion matrix.
+
+This is a first integration experiment, not a foundation model or a claim of improved model quality. The tiny included dataset is intended only to verify the workflow; its metrics are not scientifically meaningful.
+
+## Hugging Face data-source experiment
+
+The repository also contains an initial Hugging Face loader scaffold. `dataset_config.yaml` points to `stanfordnlp/imdb`, and `src/load_data.py` creates a streaming dataset object.
+
+Hugging Face streaming is lazy: examples are delivered as the dataset is iterated. The current scaffold does not yet consume records, convert them into Strata's JSONL format, or connect them to model training. The GitHub Actions workflow is therefore a loading scaffold, not an end-to-end training pipeline.
+
+The IMDB dataset card describes 25,000 training reviews and 25,000 test reviews, plus 50,000 unlabelled examples. We will preserve the official test split and create any validation subset only from training data. See [the dataset card](https://huggingface.co/datasets/stanfordnlp/imdb) and [the Hugging Face streaming guide](https://huggingface.co/docs/datasets/en/stream).
 
 ## Quick start
 
@@ -85,7 +90,7 @@ On Windows PowerShell:
 .venv\Scripts\Activate.ps1
 ```
 
-Install the project with its development tools and run the automated tests:
+Install the project and development dependencies and run the automated tests:
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -98,7 +103,7 @@ Validate a robot trajectory CSV:
 strata validate examples/sample_trajectory.csv --report build/robot-report.json
 ```
 
-Validate a text classification JSONL dataset:
+Validate a text dataset:
 
 ```bash
 strata validate-text examples/text_classification.jsonl \
@@ -107,26 +112,15 @@ strata validate-text examples/text_classification.jsonl \
   --report build/text-report.json
 ```
 
-Run the intentionally corrupted text example to see the checks report problems:
+Train and evaluate the text baseline:
 
 ```bash
-strata validate-text examples/corrupted_text_classification.jsonl
+strata train-text examples/text_training_demo.jsonl \
+  --model-out build/text-classifier.joblib \
+  --report build/training-report.json
 ```
 
-A validation command prints a JSON report. It exits with code 0 when there are no errors, 1 when validation errors are found, and 2 when the report cannot be written.
-
-## What Strata aims to become
-
-The long-term system is envisioned as modular components for:
-
-- **Data ingestion and preparation:** Work with documented datasets and convert them into consistent, training-ready formats.
-- **Data generation and augmentation:** Create or expand examples from explicit task requirements, source data, and domain constraints.
-- **Quality and validation:** Detect structural problems, invalid samples, duplicates, coverage gaps, and task-specific quality risks.
-- **Training workflow integration:** Connect to existing training and fine-tuning frameworks and track configurations.
-- **Model evaluation:** Measure results on suitable held-out data and report limitations.
-- **Improvement feedback:** Use observed weaknesses to guide targeted data creation, curation, and subsequent experiments.
-
-Text, images, audio, video, structured data, and physical/robotics data are possible areas of exploration. They will not all be implemented at once.
+See [the training baseline notes](docs/training-baseline.md) for the split policy, outputs, and limitations.
 
 ## How we will measure progress
 
@@ -150,7 +144,7 @@ See [the product vision and staged roadmap](docs/vision-and-roadmap.md) and [the
 
 **Stage:** Early research prototype (v0.1).
 
-Strata contains a robot trajectory CSV validator and a labelled text JSONL validator, along with example datasets and automated tests. The earlier trajectory-only test suite passed in Codespaces. The expanded text-validation suite now needs to be run in the development environment. Strata does not yet train AI models; the larger data-to-model engine remains a research and engineering ambition.
+Strata contains a robot trajectory validator, a labelled text dataset validator, and an experimental text-classification training baseline. The Hugging Face source scaffold is not yet integrated with the training command. Performance on the small demonstration dataset is not evidence of generalization or superiority over other systems.
 
 ---
 

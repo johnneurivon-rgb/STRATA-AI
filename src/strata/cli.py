@@ -9,11 +9,13 @@ from pathlib import Path
 from typing import Any
 
 from strata.text_validator import validate_text_jsonl
+from strata.trainer import TextTrainingError, train_text_classifier
 from strata.validator import validate_csv
 
 
 def _write_report(report: Any, report_path: Path | None) -> int:
-    output = json.dumps(report.to_dict(), indent=2)
+    payload = report.to_dict() if hasattr(report, "to_dict") else report
+    output = json.dumps(payload, indent=2)
     print(output)
 
     if report_path is not None:
@@ -24,13 +26,14 @@ def _write_report(report: Any, report_path: Path | None) -> int:
             print(f"Could not write report: {exc}", file=sys.stderr)
             return 2
 
-    return 0 if report.is_valid else 1
+    is_valid = payload.get("is_valid", True) if isinstance(payload, dict) else True
+    return 0 if is_valid else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="strata",
-        description="Inspect and validate AI training datasets.",
+        description="Inspect, validate, and train with AI datasets.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -61,6 +64,24 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         help="label expected in the dataset; repeat to specify multiple labels",
     )
+
+    train_parser = subparsers.add_parser(
+        "train-text",
+        help="train and evaluate a lightweight text-classification baseline",
+    )
+    train_parser.add_argument("dataset", type=Path, help="path to the JSONL dataset")
+    train_parser.add_argument(
+        "--model-out",
+        type=Path,
+        default=Path("build/text-classifier.joblib"),
+        help="path for the trained model artifact",
+    )
+    train_parser.add_argument(
+        "--report",
+        type=Path,
+        default=Path("build/training-report.json"),
+        help="path for the JSON training and evaluation report",
+    )
     return parser
 
 
@@ -72,6 +93,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "validate-text":
         report = validate_text_jsonl(args.dataset, expected_labels=args.expected_label)
+        return _write_report(report, args.report)
+
+    if args.command == "train-text":
+        try:
+            report = train_text_classifier(args.dataset, args.model_out)
+        except TextTrainingError as exc:
+            print(f"Training failed: {exc}", file=sys.stderr)
+            return 1
         return _write_report(report, args.report)
 
     return 2

@@ -1,0 +1,10 @@
+{"sample_id":"train-001","text":"This product is excellent and works very well.","label":"positive","split":"train"}
+{"sample_id":"train-002","text":"I love this useful and reliable product.","label":"positive","split":"train"}
+{"sample_id":"train-003","text":"Fantastic quality and a wonderful experience.","label":"positive","split":"train"}
+{"sample_id":"train-004","text":"This is a terrible and disappointing purchase.","label":"negative","split":"train"}
+{"sample_id":"train-005","text":"The product is awful and does not work.","label":"negative","split":"train"}
+{"sample_id":"train-006","text":"Poor quality and a frustrating experience.","label":"negative","split":"train"}
+{"sample_id":"validation-001","text":"A pleasant and satisfying experience.","label":"positive","split":"validation"}
+{"sample_id":"validation-002","text":"A bad and frustrating purchase.","label":"negative","split":"validation"}
+{"sample_id":"test-001","text":"Excellent quality and reliable performance.","label":"positive","split":"test"}
+{"sample_id":"test-002","text":"Terrible quality and disappointing performance.","label":"negative","split":"test"}

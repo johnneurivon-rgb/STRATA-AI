@@ -9,10 +9,13 @@ description = "A modular research engine for improving AI data and training work
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Strata AI" }]
-dependencies = []
+dependencies = [
+    "scikit-learn>=1.8",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+hub = ["datasets>=4.8", "PyYAML>=6.0"]
 
 [project.scripts]
 strata = "strata.cli:main"
