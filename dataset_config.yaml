@@ -1,0 +1,3 @@
+dataset_source: "huggingface"
+dataset_name: "stanfordnlp/imdb"
+split: "train"
