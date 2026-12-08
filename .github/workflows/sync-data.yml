@@ -1,8 +1,8 @@
-name: Sync Data and Train
+name: Sync Data and Validate
 on: [push]
 
 jobs:
-  prepare-and-train:
+  ingest-and-validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,8 +12,24 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
-        run: pip install datasets pyyaml
+      - name: Install Strata and data dependencies
+        run: |
+          pip install -e .
+          pip install datasets pyyaml
 
-      - name: Run data loader
+      - name: Stream and convert Hugging Face dataset
         run: python src/load_data.py
+
+      - name: Run Strata text validator
+        run: |
+          strata validate-text build/hf_text_dataset.jsonl \
+            --expected-label positive \
+            --expected-label negative \
+            --report build/hf-text-report.json
+
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strata-validation-report
+          path: build/hf-text-report.json
