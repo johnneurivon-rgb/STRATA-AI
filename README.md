@@ -31,21 +31,71 @@ This is an initial research hypothesis, not a claim that the problem is solved. 
 
 Not every dataset exposes the same signals. Strata will report what it can verify and explicitly mark what it cannot.
 
-## Initial research prototype
+## First prototype: trajectory dataset validator
 
-The first prototype will focus on a narrow, testable workflow:
+The repository now contains an initial Python prototype that accepts a documented CSV trajectory format and checks:
 
-1. Read a documented robot-trajectory dataset format.
-2. Run deterministic structural, temporal, and kinematic checks.
-3. Detect deliberately introduced data defects in controlled test datasets.
-4. Measure scenario coverage using declared dataset metadata.
-5. Produce a machine-readable validation report and a human-readable summary.
+1. Required columns and unique column names.
+2. Non-empty trajectory identifiers.
+3. Finite, non-negative timestamps.
+4. Strictly increasing timestamps within each trajectory.
+5. Finite numeric measurement values.
+6. Rows with extra values and empty datasets.
 
-The first milestone is not to claim that a dataset guarantees sim-to-real transfer. It is to demonstrate that Strata can detect specific, reproducible classes of data-quality problems.
+It produces a structured JSON report and returns a non-zero exit code when validation fails.
+
+**Important boundary:** this first version does not yet enforce robot-specific joint limits, velocity or acceleration limits, collision/contact validity, coordinate-frame conventions, or physical executability. A successful report is not proof of physical realism or sim-to-real transfer. See [the dataset format specification](docs/dataset-format.md).
+
+## Quick start
+
+Python 3.11 or newer is required.
+
+Create and activate a virtual environment, then install the project with its development tools:
+
+```bash
+python -m venv .venv
+```
+
+On macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+On Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install and run the tests:
+
+```bash
+python -m pip install -e ".[dev]"
+pytest
+```
+
+Validate a dataset and save its report:
+
+```bash
+strata validate path/to/trajectory.csv --report build/validation.json
+```
+
+## Example input
+
+```csv
+trajectory_id,timestamp_s,joint_position_1,joint_position_2
+pick-001,0.00,0.12,-0.20
+pick-001,0.05,0.14,-0.18
+pick-001,0.10,0.17,-0.15
+place-001,0.00,-0.10,0.25
+```
+
+The full format and current validation boundaries are documented in [docs/dataset-format.md](docs/dataset-format.md).
 
 ## How we will measure progress
 
-We will evaluate the prototype using:
+The next research milestone is a controlled benchmark containing valid reference trajectories and deliberately introduced defects. We will measure:
 
 - Detection precision and recall on known injected defects.
 - False-positive rates on valid reference trajectories.
@@ -65,13 +115,13 @@ All benchmark results will include the dataset, checks, assumptions, and limitat
 
 ## Long-term direction
 
-If the initial research succeeds, Strata could grow into a reliability and evaluation infrastructure layer for synthetic and real robot-learning datasets—helping robotics teams decide what data to trust, where their datasets are weak, and what they should collect or generate next.
+If the research succeeds, Strata could grow into a reliability and evaluation infrastructure layer for synthetic and real robot-learning datasets—helping robotics teams decide what data to trust, where their datasets are weak, and what they should collect or generate next.
 
 ## Project status
 
-**Stage:** Research foundation / prototype planning.
+**Stage:** Early prototype (v0.1).
 
-The project is under active development. Capabilities, integrations, and performance claims will only be added after implementation and testing.
+The initial code and automated tests have been committed. Test execution and benchmark results are still to be verified; capabilities and performance claims will only be added after implementation and testing.
 
 ---
 
